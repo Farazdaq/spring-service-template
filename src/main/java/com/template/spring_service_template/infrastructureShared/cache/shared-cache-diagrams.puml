@@ -1,0 +1,159 @@
+' ============================================================
+' Shared Redis Cache Infrastructure
+' PlantUML source: use-case and activity diagrams
+' ============================================================
+
+@startuml Shared_Cache_Use_Case
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Business Service" as Service
+actor "Database" as DB
+actor "Redis" as Redis
+actor "Operations / Monitoring" as Ops
+
+rectangle "Shared Cache Infrastructure" {
+  usecase "Cache query result\n(@PlatformCacheable)" as UC_CacheRead
+  usecase "Retrieve cached value" as UC_Get
+  usecase "Load data on cache miss" as UC_Load
+  usecase "Generate cache key" as UC_Key
+  usecase "Serialize / deserialize value" as UC_Serialize
+  usecase "Apply configured TTL" as UC_TTL
+
+  usecase "Invalidate cache after write\n(@PlatformCacheEvict)" as UC_Evict
+  usecase "Evict one cache entry" as UC_EvictOne
+  usecase "Evict all entries in cache" as UC_EvictAll
+  usecase "Perform manual cache operation\n(Cache facade)" as UC_Manual
+  usecase "Read / write / evict manually" as UC_ManualOps
+  usecase "Publish cache metrics" as UC_Metrics
+  usecase "Configure cache behavior\n(application.properties)" as UC_Config
+}
+
+Service --> UC_CacheRead
+Service --> UC_Evict
+Service --> UC_Manual
+Service --> UC_Config
+
+UC_CacheRead .> UC_Get : <<include>>
+UC_CacheRead .> UC_Key : <<include>>
+UC_CacheRead .> UC_Serialize : <<include>>
+UC_CacheRead .> UC_TTL : <<include>>
+UC_Load .> UC_CacheRead : <<extend>>\n[cache miss]
+UC_CacheRead .> UC_Load : <<include>>
+
+UC_Evict .> UC_Key : <<include>>
+UC_Evict .> UC_EvictOne : <<extend>>\n[specific entry]
+UC_Evict .> UC_EvictAll : <<extend>>\n[allEntries = true]
+
+UC_Manual .> UC_ManualOps : <<include>>
+UC_ManualOps .> UC_Key : <<include>>
+UC_ManualOps .> UC_Serialize : <<include>>
+
+Redis --> UC_Get
+Redis --> UC_Load
+Redis --> UC_EvictOne
+Redis --> UC_EvictAll
+DB --> UC_Load
+Ops --> UC_Metrics
+UC_CacheRead .> UC_Metrics : <<include>>
+UC_Evict .> UC_Metrics : <<include>>
+UC_Manual .> UC_Metrics : <<include>>
+
+note bottom of UC_Config
+  Examples:
+  platform.cache.enabled
+  platform.cache.default-ttl
+  platform.cache.ttl.products
+  platform.cache.service-name
+end note
+
+note right of UC_Evict
+  Annotation-based eviction can be
+  coordinated with transaction commit.
+  Local Spring events do not invalidate
+  caches in other microservices.
+end note
+@enduml
+
+
+@startuml Shared_Cache_Read_And_Eviction_Activity
+start
+
+:Business service receives read request;
+:Invoke method annotated\n@PlatformCacheable;
+
+:Generate cache key;
+:Build service-specific cache namespace;
+:Look up value in Redis;
+
+if (Cache entry found?) then (Yes)
+  :Deserialize cached value;
+  :Return cached result;
+  :Record cache hit metric;
+else (No)
+  :Record cache miss metric;
+  :Execute query method;
+  :Read data from database;
+
+  if (Data found / result cacheable?) then (Yes)
+    :Serialize result;
+    :Store result in Redis\nusing configured cache TTL;
+  else (No)
+    :Do not store result\n(if null caching is disabled);
+  endif
+
+  :Return query result;
+endif
+
+:Business service receives write request;
+:Invoke command method annotated\n@PlatformCacheEvict;
+:Execute database write;
+
+if (Database transaction successful?) then (Yes)
+  :Transaction commits;
+  if (Evict all entries?) then (Yes)
+    :Clear the named cache;
+  else (No)
+    :Generate matching cache key;
+    :Evict the specific entry;
+  endif
+  :Record eviction metric;
+else (No)
+  :Do not perform after-commit eviction;
+  :Propagate transaction failure;
+endif
+
+stop
+@enduml
+
+
+@startuml Shared_Cache_Manual_Activity
+start
+:Business service needs a cached value;
+:Call Cache facade get(cacheName, key, type);
+:Generate cache key;
+:Look up value in Redis;
+
+if (Value exists?) then (Yes)
+  :Return cached value;
+else (No)
+  :Calculate result or call dependency;
+  :Call Cache facade put(cacheName, key, value);
+  :Serialize and store value\nusing configured TTL;
+  :Return calculated result;
+endif
+
+if (Invalidation required?) then (Yes)
+  if (Remove one entry?) then (Yes)
+    :Call Cache facade evict(cacheName, key);
+    :Remove matching entry;
+  else (Remove entire cache)
+    :Call Cache facade evictAll(cacheName);
+    :Clear named cache;
+  endif
+else (No)
+  :Keep cached value until eviction or TTL expiry;
+endif
+
+stop
+@enduml

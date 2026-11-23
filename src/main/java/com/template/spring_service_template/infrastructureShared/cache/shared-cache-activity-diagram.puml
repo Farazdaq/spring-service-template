@@ -1,0 +1,80 @@
+
+@startuml Shared_Cache_Activity
+title Shared Redis Cache - Activity Diagram
+
+|Business Service|
+start
+:Receive client request;
+:Call Query Service;
+:Invoke @PlatformCacheable;
+
+|Shared Cache Infrastructure|
+:Generate cache key;
+:Apply service-specific cache prefix;
+:Check Redis for cached value;
+
+if (Cache hit?) then (Yes)
+    :Deserialize cached value;
+    :Record cache hit metric;
+
+    |Business Service|
+    :Return cached result;
+    stop
+
+else (No)
+    :Record cache miss metric;
+
+    |Business Service|
+    :Execute query method;
+    :Request data from repository;
+
+    |Database|
+    :Execute database query;
+    :Return query result;
+
+    |Shared Cache Infrastructure|
+    if (Result is cacheable?) then (Yes)
+        :Serialize result;
+        :Store result in Redis;
+        :Apply configured TTL;
+    else (No)
+        :Skip cache storage;
+    endif
+
+    |Business Service|
+    :Return query result;
+endif
+
+|Business Service|
+:Receive update / delete request;
+:Invoke @PlatformCacheEvict;
+:Execute database modification;
+
+|Database|
+if (Transaction successful?) then (Yes)
+    :Commit transaction;
+
+    |Shared Cache Infrastructure|
+    :Process cache eviction;
+
+    if (Evict all entries?) then (Yes)
+        :Clear named cache;
+    else (No)
+        :Generate matching cache key;
+        :Remove specific cache entry;
+    endif
+
+    :Record eviction metric;
+
+    |Business Service|
+    :Return successful response;
+
+else (No)
+    :Rollback transaction;
+
+    |Business Service|
+    :Return error response;
+endif
+
+stop
+@enduml
