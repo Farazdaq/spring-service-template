@@ -1,0 +1,65 @@
+@startuml
+title Shared Middleware - HTTP Request Activity
+
+start
+
+:Receive incoming HTTP request;
+
+partition "RequestContextFilter" {
+    :Generate a new service-specific requestId;
+
+    :Read X-Correlation-ID header;
+
+    if (Incoming correlation ID present?) then (Yes)
+        :Validate format and length;
+        if (Correlation ID valid?) then (Yes)
+            :Reuse incoming correlationId;
+        else (No)
+            :Generate a new correlationId;
+        endif
+    else (No)
+        :Generate a new correlationId;
+    endif
+
+    :Create immutable RequestContext;
+    :Store RequestContext in PlatformRequestContextHolder;
+    :Put requestId and correlationId into SLF4J MDC;
+    :Set X-Request-ID response header;
+    :Set X-Correlation-ID response header;
+}
+
+partition "RequestLoggingFilter" {
+    :Start HTTP duration measurement;
+}
+
+partition "Spring Security Filter Chain" {
+    :Apply configured authentication and authorization;
+
+    if (Request permitted?) then (Yes)
+        partition "Spring MVC" {
+            :Dispatch request to controller;
+            :Execute controller and application service logic;
+            :Return response;
+        }
+    else (No)
+        :Create or return security rejection response;
+    endif
+}
+
+partition "RequestLoggingFilter" {
+    :Read response status;
+    :Calculate elapsed time;
+    :Read requestId and correlationId from MDC;
+    :Write HTTP completion log;
+}
+
+partition "RequestContextFilter" {
+    :Remove RequestContext from PlatformRequestContextHolder;
+    :Remove requestId from MDC;
+    :Remove correlationId from MDC;
+}
+
+:Return HTTP response to caller;
+
+stop
+@enduml

@@ -1,0 +1,88 @@
+@startuml
+title Shared Middleware - Use Case Diagram
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "External Client" as Client
+actor "API Gateway" as Gateway
+actor "Spring Boot Service" as Service
+actor "Spring Security" as Security
+actor "Downstream Service" as Downstream
+actor "Operations / Support Engineer" as Ops
+actor "Centralized Logging Platform" as Logs
+
+rectangle "Shared Middleware Module" {
+
+    usecase "Receive HTTP Request" as UC_Receive
+    usecase "Generate Service Request ID" as UC_RequestId
+    usecase "Resolve Correlation ID" as UC_Correlation
+    usecase "Validate Incoming\nCorrelation ID" as UC_Validate
+    usecase "Generate Correlation ID\nwhen Missing or Invalid" as UC_GenerateCorrelation
+    usecase "Create Request Context" as UC_Context
+    usecase "Store Context for\nCurrent Request Thread" as UC_Store
+    usecase "Populate Logging MDC" as UC_MDC
+    usecase "Add Diagnostic IDs\nto Response Headers" as UC_ResponseHeaders
+    usecase "Log HTTP Request\nand Response Status" as UC_Log
+    usecase "Measure HTTP\nFilter-Chain Duration" as UC_Duration
+    usecase "Clean Up Request Context\nand MDC" as UC_Cleanup
+    usecase "Propagate Correlation ID\nto Downstream HTTP Calls" as UC_Propagate
+    usecase "Search Logs by\nCorrelation ID" as UC_SearchLogs
+    usecase "Configure Middleware\nper Service" as UC_Configure
+}
+
+Client --> UC_Receive
+Gateway --> UC_Receive
+Gateway --> UC_Correlation
+
+UC_Receive .> UC_RequestId : <<include>>
+UC_Receive .> UC_Correlation : <<include>>
+UC_Correlation .> UC_Validate : <<include>>
+UC_GenerateCorrelation ..> UC_Correlation : <<extend>>\n[missing or invalid]
+UC_Receive .> UC_Context : <<include>>
+UC_Context .> UC_Store : <<include>>
+UC_Context .> UC_MDC : <<include>>
+UC_Receive .> UC_ResponseHeaders : <<include>>
+UC_Receive .> UC_Log : <<include>>
+UC_Log .> UC_Duration : <<include>>
+UC_Receive .> UC_Cleanup : <<include>>
+
+Service --> UC_Receive
+Service --> UC_Propagate
+UC_Propagate --> Downstream
+
+Security --> UC_Receive
+
+Ops --> UC_SearchLogs
+UC_Log --> Logs
+Ops --> UC_Configure
+Service --> UC_Configure
+
+note right of UC_RequestId
+  A new requestId is generated
+  for each service's inbound
+  HTTP request.
+end note
+
+note right of UC_Correlation
+  A valid correlationId is
+  preserved across trusted
+  service-to-service calls.
+  Otherwise, a new one is generated.
+end note
+
+note bottom of UC_Propagate
+  Requires an outbound HTTP client
+  interceptor/filter. The inbound
+  servlet filter alone does not
+  propagate IDs to other services.
+end note
+
+note bottom of UC_Cleanup
+  ThreadLocal and MDC values must
+  be removed in a finally block to
+  prevent context leakage between
+  requests on pooled threads.
+end note
+
+@enduml

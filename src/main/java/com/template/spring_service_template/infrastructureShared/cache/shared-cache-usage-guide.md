@@ -1,37 +1,104 @@
 # Shared Cache Usage Guide
 
-A quick reference for using the shared Redis cache from any business
-service.
+A production-oriented reference for using the shared Redis cache infrastructure across business services.
 
-> **Core rule:** Business services decide *what* to cache. The shared
-> cache infrastructure handles *how* caching works (Redis, keys,
-> serialization, TTL and eviction).
+> **Core principle:** Business services decide *what* to cache and *when* to invalidate it. Shared cache infrastructure controls *how* caching works: Redis connectivity, key generation, serialization, TTL, metrics and eviction.
+
+The infrastructure supports three cache isolation strategies:
+
+| Strategy | Purpose | Example |
+|---|---|---|
+| `GLOBAL` | Shared data across all users | Public products, categories |
+| `USER` | Data isolated per authenticated user | User profile, preferences |
+| `TENANT` | Data isolated per organization or tenant | Company settings, tenant reports |
+
+---
 
 ## 1. Choose the right approach
 
-  -----------------------------------------------------------------------
-  Situation                           Use
-  ----------------------------------- -----------------------------------
-  Cache the result of a read/query    `@PlatformCacheable`
-  method                              
+| Requirement | Recommended approach |
+|---|---|
+| Cache a query result | `@PlatformCacheable` |
+| Invalidate cached data | `@PlatformCacheEvict` |
+| Cache data for all users | `keyStrategy = GLOBAL` |
+| Cache data per authenticated user | `keyStrategy = USER` |
+| Cache data per tenant | `keyStrategy = TENANT` |
+| Perform conditional or manual caching | Inject the shared `Cache` facade |
+| Invalidate after transaction commit | Transaction-aware eviction mechanism |
 
-  Invalidate cached data after a      `@PlatformCacheEvict`
-  write/update/delete                 
+Do not create separate `RedisTemplate`, `RedisCacheManager`, serializers or Redis connections inside individual business services.
 
-  Need conditional or manual cache    Inject the `Cache` facade
-  control                             
-  -----------------------------------------------------------------------
+---
 
-Do not create a separate `RedisTemplate`, `RedisCacheManager`, or
-serializer inside each business service.
+## 2. Configure the shared cache
 
-## 2. Cache a read method
+In the service's `application.properties`:
 
-Use `@PlatformCacheable` on a public query-service method.
+```properties
+# Shared cache switch
+platform.cache.enabled=true
 
-``` java
-import com.template.spring_service_template.infrastructureShared.cache.annotations.PlatformCacheable;
+# Service-specific namespace
+spring.application.name=product-service
+platform.cache.service-name=${spring.application.name}
 
+# Default expiration
+platform.cache.default-ttl=10m
+
+# Cache-specific expiration
+platform.cache.ttl.products=30m
+platform.cache.ttl.users=15m
+platform.cache.ttl.orders=2m
+
+# Cache behavior
+platform.cache.cache-null-values=false
+platform.cache.metrics-enabled=true
+```
+
+The cache name must match the TTL property suffix.
+
+```java
+@PlatformCacheable(cacheNames = "products")
+```
+
+Matches:
+
+```properties
+platform.cache.ttl.products=30m
+```
+
+If no specific TTL exists, the configured default TTL applies.
+
+### Required key generator bean
+
+Your shared cache configuration must register the bean referenced by the composed annotations:
+
+```java
+@Bean("keyGenerator")
+public KeyGenerator keyGenerator() {
+    return new CacheKeyGenerator();
+}
+```
+
+For example, this can be declared inside `CacheSettings` if that class is already imported by `CacheAutoConfiguration`.
+
+Without this bean, Spring cannot resolve the configured `keyGenerator`.
+
+---
+
+## 3. Global caching
+
+Use `GLOBAL` for data that is identical for every user.
+
+Examples:
+
+- Public product catalog
+- Categories
+- Public configuration
+- Country lists
+- Public reference data
+
+```java
 @Service
 public class ProductQueryService {
 
@@ -41,33 +108,143 @@ public class ProductQueryService {
         this.productRepository = productRepository;
     }
 
-    @PlatformCacheable(cacheNames = "products")
-    public Product findById(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+    @PlatformCacheable(
+        cacheNames = "products",
+        keyStrategy = CacheKeyStrategy.GLOBAL
+    )
+    public List<Product> findAll() {
+        return productRepository.findAll();
     }
 }
 ```
 
-### What happens?
+### How it works
 
-1.  Spring checks Redis before executing the method.
-2.  If the key exists, Spring returns the cached product.
-3.  If the key does not exist, the method executes and reads from the
-    database.
-4.  Spring stores the returned product in Redis using the configured
-    TTL.
+1. Spring generates a cache key from the method arguments.
+2. Redis is checked before the database query executes.
+3. On a cache hit, Spring returns the cached result.
+4. On a cache miss, the method executes.
+5. The result is stored using the configured TTL.
 
-The service method does not need to call Redis directly.
+The `GLOBAL` strategy is the default, so explicitly specifying it is optional.
 
-## 3. Evict cache after a write
+---
 
-For a simple and safe starting point, clear the relevant cache after a
-successful update.
+## 4. User-specific caching
 
-``` java
-import com.template.spring_service_template.infrastructureShared.cache.annotations.PlatformCacheEvict;
+Use `USER` when the returned data depends on the authenticated user.
 
+Examples:
+
+- User profile
+- User preferences
+- Personal dashboard
+- Shopping cart
+- Private notifications
+- User-specific reports
+
+```java
+@Service
+public class UserQueryService {
+
+    private final UserRepository userRepository;
+
+    public UserQueryService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @PlatformCacheable(
+        cacheNames = "user-profile",
+        keyStrategy = CacheKeyStrategy.USER
+    )
+    public UserProfile findMyProfile() {
+
+        String userId = getAuthenticatedUserId();
+
+        return userRepository.findProfileById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User profile not found"));
+    }
+
+    private String getAuthenticatedUserId() {
+        return SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+    }
+}
+```
+
+The example's `getAuthenticatedUserId()` represents the application identity lookup. In production, use a stable, unique database user ID from the authenticated principal or JWT claims. Do not assume that `Authentication.getName()` is always a database ID.
+
+The infrastructure's `USER` strategy should obtain the identity from the authenticated security context, rather than trusting a user ID supplied by the request.
+
+### How user isolation works
+
+Suppose two users request the same method:
+
+```text
+User A -> findMyProfile()
+User B -> findMyProfile()
+```
+
+The generated keys must be different:
+
+```text
+product-service:user-profile::v1:<hash-for-user-A>
+product-service:user-profile::v1:<hash-for-user-B>
+```
+
+The actual hash is generated by the shared key infrastructure.
+
+This prevents User A from receiving User B's cached profile, provided the authenticated identity is correctly resolved and used consistently.
+
+**Security rule:** Never implement user isolation by accepting an arbitrary `userId` from a request parameter or request body and trusting it as the cache identity. Authorization must be enforced independently of caching.
+
+---
+
+## 5. Tenant-specific caching
+
+Use `TENANT` when your application serves multiple organizations or tenants.
+
+Examples:
+
+- Company settings
+- Tenant-specific product catalogs
+- Organization dashboards
+- Tenant reports
+- Organization-specific configuration
+
+Conceptual usage:
+
+```java
+@PlatformCacheable(
+    cacheNames = "tenant-settings",
+    keyStrategy = CacheKeyStrategy.TENANT
+)
+public TenantSettings getSettings() {
+    // Load settings for the authenticated tenant.
+}
+```
+
+The `TENANT` strategy requires a tenant identity provider or equivalent tenant context.
+
+Before enabling it, implement and validate:
+
+1. How tenant identity is established.
+2. How tenant identity is validated against the authenticated user.
+3. How the key generator obtains the tenant ID.
+4. How tenant-specific cache eviction uses the same identity.
+5. How background jobs establish the correct tenant context.
+
+Do not enable `TENANT` merely by adding the enum value. The identity provider and key-generation behavior must actually be implemented.
+
+---
+
+## 6. Evict cache after writes
+
+For global data, clearing the entire cache region is a straightforward starting point.
+
+```java
 @Service
 public class ProductCommandService {
 
@@ -83,8 +260,10 @@ public class ProductCommandService {
         allEntries = true
     )
     public Product update(Long id, Product request) {
+
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Product not found"));
 
         product.setName(request.getName());
         product.setPrice(request.getPrice());
@@ -94,53 +273,63 @@ public class ProductCommandService {
 }
 ```
 
-`allEntries = true` clears every entry in the `products` cache. It is a
-straightforward choice when you have not implemented a matching targeted
-key strategy.
+`allEntries = true` clears every entry in the `products` cache region.
 
-For a targeted eviction, the eviction key must exactly match the key
-generated by the cached read method. Do not assume that an update method
-with different arguments will generate the same key.
+This is suitable when the data is globally shared and the entire region can safely be invalidated.
 
-## 4. Configure TTL per cache
+### Important: user-specific eviction
 
-In the service's `application.properties`:
+Do not assume that `allEntries = true` clears only the current user's entry. It clears the entire cache region.
 
-``` properties
-# Shared cache switch
-platform.cache.enabled=true
+For user-specific data, targeted eviction is preferable.
 
-# Used when a cache has no specific TTL
-platform.cache.default-ttl=10m
+The eviction key must match the original cached method's key exactly:
 
-# Cache-specific expiration
-platform.cache.ttl.products=30m
-platform.cache.ttl.users=15m
-platform.cache.ttl.orders=2m
+- Same cache name.
+- Same key strategy.
+- Same authenticated user identity.
+- Same method key arguments.
+
+For example, if the cached method generates its key from the authenticated user ID and no method arguments, an eviction method that includes an update request object will generate a different key unless the key-generation design explicitly accounts for that difference.
+
+**Production recommendation:** For user-specific cache invalidation, implement a shared targeted eviction operation that accepts the same logical key components used by the cached read. Alternatively, extend the annotations with a supported explicit key-expression mechanism. Do not rely on different method signatures accidentally producing matching keys.
+
+---
+
+## 7. Transaction-safe cache invalidation
+
+A successful service method invocation is not necessarily the same thing as a committed database transaction.
+
+Consider this sequence:
+
+```text
+1. Update database record
+2. Evict Redis entry
+3. Database transaction fails
+4. Database rolls back
 ```
 
-The cache name in the annotation must match the property suffix:
+The cache has been invalidated even though the database update did not commit.
 
-``` java
-@PlatformCacheable(cacheNames = "products")
-```
+That is not necessarily incorrect, because the next read can reload the database, but it can create unnecessary cache misses. More importantly, transaction ordering and concurrent reads can produce stale-cache problems.
 
-matches:
+For production use, define an explicit invalidation policy:
 
-``` properties
-platform.cache.ttl.products=30m
-```
+- Evict only after successful database commit.
+- Use a transaction-aware cache integration or an after-commit event listener.
+- For reliable cross-service invalidation, use an outbox pattern and a distributed event mechanism.
 
-If no specific TTL is configured, `platform.cache.default-ttl` applies.
+A local Spring application event is not automatically a distributed event.
 
-## 5. Manual caching with the `Cache` facade
+Also, `beforeInvocation = false` means eviction occurs after the intercepted method invocation succeeds. It does not, by itself, guarantee that the surrounding database transaction has committed.
 
-Use the facade when the code needs to decide explicitly when to read,
-calculate, store or evict.
+---
 
-``` java
-import com.template.spring_service_template.infrastructureShared.cache.Cache;
+## 8. Manual caching with the Cache facade
 
+Use the shared `Cache` facade when you need explicit control over cache reads, writes or eviction.
+
+```java
 @Service
 public class ProductStatisticsService {
 
@@ -151,6 +340,7 @@ public class ProductStatisticsService {
     }
 
     public ProductStatistics getOverview() {
+
         ProductStatistics cached = cache.get(
                 "product-statistics",
                 "overview",
@@ -169,17 +359,21 @@ public class ProductStatisticsService {
     }
 
     private ProductStatistics calculateStatistics() {
-        // Run the required database queries/calculations.
+        // Run database queries and calculations.
         return new ProductStatistics();
     }
 }
 ```
 
-Facade operations:
+Typical facade operations:
 
-``` java
+```java
 // Read
-Product value = cache.get("products", productId, Product.class);
+Product product = cache.get(
+        "products",
+        productId,
+        Product.class
+);
 
 // Write
 cache.put("products", productId, product);
@@ -191,91 +385,217 @@ cache.evict("products", productId);
 cache.evictAll("products");
 ```
 
-Use the actual method signatures in your project's `Cache.java` if they
-differ from these examples.
+Use the actual signatures in your project's `Cache.java`.
 
-## 6. Cache naming and service isolation
+**Important:** These examples show the general facade usage. They do not automatically demonstrate user isolation. If the facade does not include the authenticated user or tenant identity in its key, do not use it for private user-specific or tenant-specific data until that capability is implemented.
+
+---
+
+## 9. Cache naming and service isolation
 
 Use clear, stable cache names:
 
-``` text
+```text
 products
 users
+user-profile
 orders
+tenant-settings
 product-statistics
 ```
 
-Set a unique service name in each service's configuration:
+Use a unique service namespace:
 
-``` properties
+```properties
 spring.application.name=product-service
 platform.cache.service-name=${spring.application.name}
 ```
 
-For example, the shared cache manager can create keys under a
-service-specific prefix:
+A generated key may look like:
 
-``` text
-product-service:products::<generated-key>
+```text
+product-service:products::v1:<generated-key>
+product-service:user-profile::v1:<generated-key>
 ```
 
-This prevents different services from unintentionally sharing the same
-cache namespace.
+This separates cache namespaces between services.
 
-## 7. Important Spring rules
+The cache name separates different data regions, while the generated key separates individual entries within each region.
 
--   **Use public methods** for annotation-based caching.
--   **Call the cached method through a Spring-managed bean.** Calling an
-    annotated method from another method in the same class
-    (self-invocation) bypasses Spring's proxy interceptor.
--   **Cache query results, not every method.** Prefer read-heavy data
-    that is expensive to retrieve and does not change constantly.
--   **Evict after successful writes.** Do not leave old values available
-    after data changes.
--   **Choose TTL according to data freshness requirements.**
--   **Do not cache sensitive data without an explicit security and
-    data-isolation design.**
--   **A local Spring event is not a cross-service event.** If another
-    microservice must invalidate its cache, use a distributed mechanism
-    such as Kafka (ideally with an outbox pattern).
--   **Redis being unavailable does not automatically mean the
-    application falls back to the database.** Define and test your
-    failure policy.
+The service prefix is not an authorization boundary. Access to Redis must also be protected through network controls and Redis authentication/ACLs.
 
-## 8. Quick implementation checklist
+---
 
-When adding caching to a new service:
+## 10. Production security requirements
 
-1.  Identify a read-heavy query that is safe to cache.
-2.  Add `@PlatformCacheable(cacheNames = "your-cache-name")` to its
-    public query method.
-3.  Add the matching TTL property, if needed.
-4.  Identify every command that changes the cached data.
-5.  Add `@PlatformCacheEvict` to those command methods, or use the
-    `Cache` facade.
-6.  Test a cache miss, a cache hit, an update/eviction, and TTL
-    expiration.
-7.  Verify the service-specific Redis key prefix.
-8.  Check behavior when Redis is unavailable.
+Before caching private or tenant-specific data, verify the following:
+
+- User identity comes from a validated authenticated principal.
+- Tenant identity comes from a trusted tenant context.
+- Cache keys cannot be manipulated by untrusted request data.
+- Private data is never placed in a global cache region.
+- Cache eviction uses the same identity and key components as cache lookup.
+- Redis is not publicly exposed.
+- Redis authentication and ACL permissions are configured.
+- TLS is enabled when Redis traffic crosses an untrusted network.
+- Sensitive values are not unnecessarily logged.
+- Serialization is restricted to expected application types.
+- Cache access failures follow an explicitly defined policy.
+
+Caching is not an authorization mechanism. Every request must still pass normal authentication and authorization checks, even when the result is returned from Redis.
+
+---
+
+## 11. TTL and cache consistency
+
+TTL controls how long an entry remains valid.
+
+Example:
+
+```properties
+platform.cache.default-ttl=10m
+platform.cache.ttl.products=30m
+platform.cache.ttl.users=15m
+platform.cache.ttl.orders=2m
+```
+
+TTL expiration does not proactively refresh the data.
+
+The normal lifecycle is:
+
+```text
+Request
+   |
+   v
+Check Redis
+   |
+   +---- Cache hit ----> Return cached result
+   |
+   +---- Cache miss ---> Query database
+                            |
+                            v
+                       Store in Redis
+                            |
+                            v
+                       Return result
+```
+
+Choose TTL based on:
+
+- How frequently the data changes.
+- How stale the application can tolerate the data becoming.
+- Database query cost.
+- Cache memory consumption.
+- Business consistency requirements.
+
+For highly sensitive or rapidly changing data, consider whether caching is appropriate at all.
+
+---
+
+## 12. Multi-instance and distributed environments
+
+In a horizontally scaled application, multiple application instances should use the same intended Redis namespace and cache policy.
+
+```text
+             Client
+               |
+        Load Balancer
+          /       \
+         v         v
+    App Instance  App Instance
+         \         /
+          \       /
+             Redis
+               |
+           Database
+```
+
+Consider:
+
+- Shared Redis infrastructure or a properly isolated Redis deployment.
+- Consistent cache key generation across application instances.
+- Consistent serialization configuration.
+- Consistent TTL configuration.
+- Distributed invalidation for changes originating in other services.
+- Redis availability and recovery behavior.
+
+A local in-memory event or local application cache cannot guarantee cross-instance invalidation.
+
+---
+
+## 13. Redis failure policy
+
+Redis being unavailable does not automatically mean Spring will fall back to the database.
+
+Define the intended behavior explicitly.
+
+Possible policies:
+
+| Policy | Behavior |
+|---|---|
+| Fail open | Attempt the database when cache operations fail |
+| Fail closed | Fail the request when required cache operations fail |
+| Degraded mode | Disable or bypass caching temporarily |
+| Circuit breaker | Stop repeatedly calling an unhealthy Redis instance |
+
+For ordinary read caching, fail-open behavior is often appropriate if the database can safely handle the additional load.
+
+For critical distributed coordination or correctness-sensitive operations, do not treat Redis as an optional cache without evaluating the consequences.
+
+Test the selected policy rather than assuming it exists.
+
+---
+
+## 14. Spring caching rules
+
+- Use public methods for annotation-based caching.
+- Invoke cached methods through Spring-managed beans.
+- Avoid self-invocation: calling an annotated method from another method in the same class bypasses the normal proxy interceptor.
+- Cache query results rather than every method.
+- Identify every write operation that can make a cached result stale.
+- Use transaction-safe invalidation.
+- Choose TTL according to freshness requirements.
+- Never use a global cache strategy for private user-specific data.
+- Never use user-provided identity as a substitute for authenticated identity.
+- Do not assume `allEntries = true` means current-user-only eviction.
+- Do not assume a local Spring event invalidates caches in other services.
+- Define and test Redis failure behavior.
+
+---
+
+## 15. Implementation checklist
+
+When adding caching to a new business service:
+
+1. Identify a read-heavy query that is safe to cache.
+2. Decide whether its data is global, user-specific or tenant-specific.
+3. Select the correct `CacheKeyStrategy`.
+4. Verify the required key generator bean is registered.
+5. Verify authentication or tenant identity resolution.
+6. Add `@PlatformCacheable` to the public query method.
+7. Configure a TTL for the cache region.
+8. Identify all writes that can invalidate the cached data.
+9. Implement matching targeted eviction or a suitable region invalidation policy.
+10. Ensure invalidation is transaction-safe.
+11. Test cache miss, cache hit, eviction and TTL expiration.
+12. Test two different authenticated users to verify isolation.
+13. Test tenant separation if applicable.
+14. Test behavior when Redis is unavailable.
+15. Verify Redis keys and service-specific namespaces.
+16. Verify cross-instance invalidation where required.
+
+---
 
 ## Recommended service convention
 
-  -----------------------------------------------------------------------
-  Business layer                      Responsibility
-  ----------------------------------- -----------------------------------
-  Controller                          No direct Redis/cache operations
+| Layer | Responsibility |
+|---|---|
+| Controller | HTTP handling; no direct Redis operations |
+| Query service | Read operations and `@PlatformCacheable` |
+| Command service | Write operations and cache invalidation |
+| Security layer | Authenticated user and tenant identity |
+| Complex workflow | Shared `Cache` facade when manual control is required |
+| Shared cache infrastructure | Redis, key generation, serialization, TTL, metrics and eviction |
+| Distributed messaging | Cross-service invalidation and event propagation |
 
-  Query service                       `@PlatformCacheable`
-
-  Command service                     `@PlatformCacheEvict`
-
-  Complex workflow                    Inject `Cache` facade when manual
-                                      control is needed
-
-  Shared cache infrastructure         Redis, key generation,
-                                      serialization, TTL, metrics and
-                                      eviction
-  -----------------------------------------------------------------------
-
-**Remember:** Services choose *what* to cache; the shared infrastructure
-controls *how* it is cached.
+**Remember:** Business services decide what should be cached. The shared infrastructure controls how it is cached, while security and transaction boundaries determine whether the cached data is safe and consistent.

@@ -1,0 +1,148 @@
+2026-11-24T14:41:52.636+04:00  INFO 11744 --- [spring-service-template] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-24T14:41:52.704+04:00  INFO 11744 --- [spring-service-template] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-24T14:41:52.750+04:00  INFO 11744 --- [spring-service-template] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-24T14:41:52.753+04:00  INFO 11744 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-24T14:41:52.766+04:00  INFO 11744 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-11-24T14:41:57.972+04:00  INFO 12792 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : Starting SpringServiceTemplateApplication using Java 17.0.12 with PID 12792 (D:\spring-service-template\target\classes started by Lenovo in D:\spring-service-template)
+2026-11-24T14:41:57.979+04:00  INFO 12792 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-11-24T14:42:00.261+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-24T14:42:00.266+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-24T14:42:00.812+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 523 ms. Found 1 JPA repository interface.
+2026-11-24T14:42:00.850+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-24T14:42:00.852+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-11-24T14:42:00.956+04:00  INFO 12792 --- [spring-service-template] [main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.template.spring_service_template.ProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-24T14:42:00.956+04:00  INFO 12792 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 80 ms. Found 0 Redis repository interfaces.
+2026-11-24T14:42:03.195+04:00  INFO 12792 --- [spring-service-template] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-11-24T14:42:03.233+04:00  INFO 12792 --- [spring-service-template] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-24T14:42:03.236+04:00  INFO 12792 --- [spring-service-template] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-24T14:42:03.387+04:00  INFO 12792 --- [spring-service-template] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 5280 ms
+2026-11-24T14:42:04.123+04:00 DEBUG 12792 --- [spring-service-template] [main] c.t.s.i.m.filter.RequestContextFilter    : Filter 'platformRequestContextFilter' configured for use
+2026-11-24T14:42:04.961+04:00  INFO 12792 --- [spring-service-template] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-24T14:42:05.191+04:00  INFO 12792 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-11-24T14:42:06.931+04:00  INFO 12792 --- [spring-service-template] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-24T14:42:07.025+04:00  INFO 12792 --- [spring-service-template] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-24T14:42:07.433+04:00  INFO 12792 --- [spring-service-template] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@73eae5f
+2026-11-24T14:42:07.437+04:00  INFO 12792 --- [spring-service-template] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-24T14:42:07.563+04:00  WARN 12792 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000511: The 5.5.5 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly.The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-11-24T14:42:07.614+04:00  INFO 12792 --- [spring-service-template] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/loyaltyrewardsdb]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 5.5.5
+	Default catalog/schema: loyaltyrewardsdb/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-24T14:42:09.349+04:00  INFO 12792 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-24T14:42:09.476+04:00  INFO 12792 --- [spring-service-template] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-24T14:42:10.298+04:00  INFO 12792 --- [spring-service-template] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-24T14:42:11.055+04:00  WARN 12792 --- [spring-service-template] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-24T14:42:11.341+04:00  WARN 12792 --- [spring-service-template] [main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 72373aeb-275a-419f-81cb-ed2cb285021b
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-11-24T14:42:11.355+04:00  INFO 12792 --- [spring-service-template] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-11-24T14:42:11.830+04:00 TRACE 12792 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 
+	c.t.s.ProductController:
+	{GET [/api/products]}: getAllProducts()
+2026-11-24T14:42:11.837+04:00 TRACE 12792 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 
+	o.s.b.w.a.e.BasicErrorController:
+	{ [/error], produces [text/html]}: errorHtml(HttpServletRequest,HttpServletResponse)
+	{ [/error]}: error(HttpServletRequest)
+2026-11-24T14:42:11.843+04:00 DEBUG 12792 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 3 mappings in 'requestMappingHandlerMapping'
+2026-11-24T14:42:12.852+04:00  INFO 12792 --- [spring-service-template] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-24T14:42:13.015+04:00  INFO 12792 --- [spring-service-template] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-11-24T14:42:13.034+04:00  INFO 12792 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : Started SpringServiceTemplateApplication in 16.203 seconds (process running for 17.361)
+2026-11-24T14:42:20.096+04:00  INFO 12792 --- [spring-service-template] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-24T14:42:20.096+04:00  INFO 12792 --- [spring-service-template] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-24T14:42:20.100+04:00  INFO 12792 --- [spring-service-template] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-11-24T14:42:20.215+04:00 TRACE 12792 --- [spring-service-template] [http-nio-8080-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:42:21.383+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPCOUNT' for channel '[id: 0xd71aa1bb]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:21.384+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPIDLE' for channel '[id: 0xd71aa1bb]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:21.384+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPINTERVAL' for channel '[id: 0xd71aa1bb]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:21.738+04:00  INFO 12792 --- [spring-service-template] [http-nio-8080-exec-1] c.t.s.PlatformCacheAspect                : [CACHE MISS] Cache: 'products', Key: 'findAll', Method: 'findAll'
+2026-11-24T14:42:22.623+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPCOUNT' for channel '[id: 0xafb70faf]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:22.625+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPIDLE' for channel '[id: 0xafb70faf]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:22.625+04:00  WARN 12792 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPINTERVAL' for channel '[id: 0xafb70faf]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:42:23.653+04:00  INFO 12792 --- [spring-service-template] [http-nio-8080-exec-1] c.t.s.PlatformCacheAspect                : [CACHE STORE] Cache: 'products', Key: 'findAll'
+2026-11-24T14:42:25.746+04:00 TRACE 12792 --- [spring-service-template] [http-nio-8080-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:42:27.583+04:00 TRACE 12792 --- [spring-service-template] [http-nio-8080-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:43:45.077+04:00  INFO 12792 --- [spring-service-template] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-24T14:43:45.146+04:00  INFO 12792 --- [spring-service-template] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-24T14:43:45.186+04:00  INFO 12792 --- [spring-service-template] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-24T14:43:45.190+04:00  INFO 12792 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-24T14:43:45.203+04:00  INFO 12792 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-11-24T14:43:50.560+04:00  INFO 19872 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : Starting SpringServiceTemplateApplication using Java 17.0.12 with PID 19872 (D:\spring-service-template\target\classes started by Lenovo in D:\spring-service-template)
+2026-11-24T14:43:50.568+04:00  INFO 19872 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-11-24T14:43:53.026+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-24T14:43:53.031+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-24T14:43:53.543+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 488 ms. Found 1 JPA repository interface.
+2026-11-24T14:43:53.585+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-24T14:43:53.588+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-11-24T14:43:53.692+04:00  INFO 19872 --- [spring-service-template] [main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.template.spring_service_template.ProductRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-24T14:43:53.693+04:00  INFO 19872 --- [spring-service-template] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 77 ms. Found 0 Redis repository interfaces.
+2026-11-24T14:43:55.688+04:00  INFO 19872 --- [spring-service-template] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-11-24T14:43:55.720+04:00  INFO 19872 --- [spring-service-template] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-24T14:43:55.721+04:00  INFO 19872 --- [spring-service-template] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-24T14:43:55.865+04:00  INFO 19872 --- [spring-service-template] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 5156 ms
+2026-11-24T14:43:56.313+04:00 DEBUG 19872 --- [spring-service-template] [main] c.t.s.i.m.filter.RequestContextFilter    : Filter 'platformRequestContextFilter' configured for use
+2026-11-24T14:43:56.706+04:00  INFO 19872 --- [spring-service-template] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-24T14:43:56.857+04:00  INFO 19872 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-11-24T14:43:57.814+04:00  INFO 19872 --- [spring-service-template] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-24T14:43:57.873+04:00  INFO 19872 --- [spring-service-template] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-24T14:43:58.187+04:00  INFO 19872 --- [spring-service-template] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@337fb1a5
+2026-11-24T14:43:58.191+04:00  INFO 19872 --- [spring-service-template] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-24T14:43:58.286+04:00  WARN 19872 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000511: The 5.5.5 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly.The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-11-24T14:43:58.323+04:00  INFO 19872 --- [spring-service-template] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/loyaltyrewardsdb]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 5.5.5
+	Default catalog/schema: loyaltyrewardsdb/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-24T14:43:59.983+04:00  INFO 19872 --- [spring-service-template] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-24T14:44:00.148+04:00  INFO 19872 --- [spring-service-template] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-24T14:44:00.983+04:00  INFO 19872 --- [spring-service-template] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-24T14:44:01.689+04:00  WARN 19872 --- [spring-service-template] [main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-24T14:44:02.083+04:00  WARN 19872 --- [spring-service-template] [main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: f2191947-35f8-4da0-9d7c-c8ddb74dea70
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-11-24T14:44:02.100+04:00  INFO 19872 --- [spring-service-template] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-11-24T14:44:02.593+04:00 TRACE 19872 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 
+	c.t.s.ProductController:
+	{GET [/api/products]}: getAllProducts()
+2026-11-24T14:44:02.604+04:00 TRACE 19872 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 
+	o.s.b.w.a.e.BasicErrorController:
+	{ [/error]}: error(HttpServletRequest)
+	{ [/error], produces [text/html]}: errorHtml(HttpServletRequest,HttpServletResponse)
+2026-11-24T14:44:02.615+04:00 DEBUG 19872 --- [spring-service-template] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 3 mappings in 'requestMappingHandlerMapping'
+2026-11-24T14:44:03.764+04:00  INFO 19872 --- [spring-service-template] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-24T14:44:03.942+04:00  INFO 19872 --- [spring-service-template] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-11-24T14:44:03.970+04:00  INFO 19872 --- [spring-service-template] [main] c.t.s.SpringServiceTemplateApplication   : Started SpringServiceTemplateApplication in 14.549 seconds (process running for 15.665)
+2026-11-24T14:44:13.597+04:00  INFO 19872 --- [spring-service-template] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-24T14:44:13.598+04:00  INFO 19872 --- [spring-service-template] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-24T14:44:13.604+04:00  INFO 19872 --- [spring-service-template] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-11-24T14:44:13.707+04:00 TRACE 19872 --- [spring-service-template] [http-nio-8080-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:44:14.557+04:00  WARN 19872 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPCOUNT' for channel '[id: 0xb96e6d02]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:44:14.558+04:00  WARN 19872 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPIDLE' for channel '[id: 0xb96e6d02]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:44:14.559+04:00  WARN 19872 --- [spring-service-template] [http-nio-8080-exec-1] io.netty.bootstrap.Bootstrap             : Unknown channel option 'TCP_KEEPINTERVAL' for channel '[id: 0xb96e6d02]' of type 'class io.netty.channel.socket.nio.NioSocketChannel'
+2026-11-24T14:44:17.640+04:00 TRACE 19872 --- [spring-service-template] [http-nio-8080-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:47:02.712+04:00 TRACE 19872 --- [spring-service-template] [http-nio-8080-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.template.spring_service_template.ProductController#getAllProducts()
+2026-11-24T14:47:23.061+04:00  INFO 19872 --- [spring-service-template] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-24T14:47:23.136+04:00  INFO 19872 --- [spring-service-template] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-24T14:47:23.174+04:00  INFO 19872 --- [spring-service-template] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-24T14:47:23.178+04:00  INFO 19872 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-24T14:47:23.193+04:00  INFO 19872 --- [spring-service-template] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

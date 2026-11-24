@@ -98,7 +98,7 @@ All core project documentation is centralized below for structured navigation an
 |---|---|---|
 | ![SRS](https://img.shields.io/badge/Document-SRS-blue?style=flat-square) Software Requirements Specification | Defines functional & non-functional requirements, business rules, and system expectations. | [View SRS](./Software_Requirements_Specification.md) |
 | ![SDD](https://img.shields.io/badge/Document-SDD-orange?style=flat-square) Software Design Document | Defines architecture, components, technical flows, and design decisions. | [View SDD](./Software_Design_Document.md) |
-| ![MVP](https://img.shields.io/badge/Document-MVP-success?style=flat-square) Minimum Viable Product | Defines MVP scope, priorities, release objectives, and launch strategy. | [View MVP](./Minimum_Viable_Product.md) |
+| ![MVP](https://img.shields.io/badge/Document-MVP-success?style=flat-square) Minimum Viable com.template.spring_service_template.Product | Defines MVP scope, priorities, release objectives, and launch strategy. | [View MVP](./Minimum_Viable_Product.md) |
 | ![API](https://img.shields.io/badge/Document-API-important?style=flat-square) API Documentation | API contracts, endpoints, authentication, and request/response structures. | [View API Docs](./API_Documentation.md) |
 | ![Deployment](https://img.shields.io/badge/Document-Deployment-blueviolet?style=flat-square) Deployment Documentation | Infrastructure setup, deployment workflow, CI/CD, and hosting configuration. | [View Deployment Docs](./Deployment_Documentation.md) |
 
