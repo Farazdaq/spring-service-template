@@ -131,12 +131,12 @@ public class DefaultSecurity implements Security {
 
     @Override
     public Optional<AuthorizationContext> authorizationContext() {
-        return authorizationContextProvider.getCurrentAuthorizationContext();
+        return authorizationContextProvider.current();
     }
 
     @Override
     public Optional<TenantContext> tenantContext() {
-        return tenantContextProvider.getCurrentTenantContext();
+        return tenantContextProvider.current();
     }
 
     // --------------------------------------------------
