@@ -139,6 +139,10 @@ public class SecurityFilterChainConfiguration {
                 ).permitAll();
             }
 
+            // Permit the WebSocket HTTP handshake.
+            // Authentication happens in the STOMP CONNECT frame.
+            authorize.requestMatchers("/ws").permitAll();
+
             authorize.anyRequest().authenticated();
         });
 

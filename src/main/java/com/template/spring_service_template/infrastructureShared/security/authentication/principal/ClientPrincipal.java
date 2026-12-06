@@ -49,22 +49,22 @@ public record ClientPrincipal(
 
     @Override
     public String getSubject() {
-        return "";
+        return subject;
     }
 
     @Override
     public String getDisplayName() {
-        return "";
+        return displayName;
     }
 
     @Override
     public String getTenantId() {
-        return "";
+        return tenantId;
     }
 
     @Override
     public AuthenticationMechanism getAuthenticationMechanism() {
-        return null;
+        return authenticationMechanism;
     }
 
     @Override
